@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Latihan Mengurutkan Kalimat Bahasa Arab</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; direction: rtl; padding: 20px; }
+    .question { margin-bottom: 30px; }
+    .word-bank, .answer-area {
+      border: 1px solid #aaa;
+      padding: 10px;
+      min-height: 50px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #f9f9f9;
+    }
+    .word {
+      background: #e0f7fa;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: grab;
+      user-select: none;
+    }
+    .word.dragging {
+      opacity: 0.5;
+    }
+    .answer-area {
+      margin-top: 10px;
+      background: #fff3e0;
+    }
+    button {
+      margin-top: 20px;
+    }
+    .feedback {
+      font-weight: bold;
+      color: green;
+      margin-top: 10px;
+    }
+    .wrong {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Latihan Mengurutkan Kalimat Bahasa Arab</h2>
+
+  <div id="questions"></div>
+  <button onclick="checkAnswers()">Periksa Jawaban</button>
+  <div id="result" class="feedback"></div>
+
+  <script>
+    const questionsData = [
+      {
+        correct: ["نَحْنُ", "نَدْرُسُ", "اللُّغَة العَرَبِيَّة", "فِي", "الفَصْلِ"]
+      },
+      {
+        correct: ["هُو", "يَقْرَأ", "كتَاب", "اللغة العربية"]
+      },
+      {
+        correct: ["أَنَا", "أَذْهَبُ", "إِلَى", "الْمَدْرَسَة", "بِالسَّيارَةِ"]
+      },
+      {
+        correct: ["أَنْتَ", "تَلْعَبُ", "كُرة القَدَم", "فِي", "مَلْعَب", "المدرسة"]
+      },
+      {
+        correct: ["هِيَ", "تَذْهَبُ", "إِلَى", "الْمَكْتَبَة", "فِي", "الإِسْتِرَاحَة"]
+      }
+    ];
+
+    function shuffle(array) {
+      return [...array].sort(() => Math.random() - 0.5);
+    }
+
+    const container = document.getElementById("questions");
+
+    questionsData.forEach((question, index) => {
+      const qDiv = document.createElement("div");
+      qDiv.className = "question";
+      qDiv.dataset.index = index;
+
+      const wordBank = document.createElement("div");
+      wordBank.className = "word-bank";
+      wordBank.id = `bank-${index}`;
+
+      const answerArea = document.createElement("div");
+      answerArea.className = "answer-area";
+      answerArea.id = `answer-${index}`;
+      answerArea.dataset.index = index;
+
+      const words = shuffle(question.correct);
+
+      words.forEach(word => {
+        const span = document.createElement("span");
+        span.className = "word";
+        span.draggable = true;
+        span.textContent = word;
+
+        span.addEventListener("dragstart", (e) => {
+          e.dataTransfer.setData("text/plain", word);
+          e.target.classList.add("dragging");
+        });
+
+        span.addEventListener("dragend", (e) => {
+          e.target.classList.remove("dragging");
+        });
+
+        wordBank.appendChild(span);
+      });
+
+      answerArea.addEventListener("dragover", (e) => e.preventDefault());
+
+      answerArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const word = e.dataTransfer.getData("text/plain");
+        const allWords = wordBank.querySelectorAll(".word");
+
+        allWords.forEach(w => {
+          if (w.textContent === word) {
+            const dropped = w.cloneNode(true);
+            dropped.draggable = false;
+            dropped.style.opacity = 1;
+            answerArea.appendChild(dropped);
+            w.remove();
+          }
+        });
+      });
+
+      qDiv.innerHTML = `<h4>Soal ${index + 1}</h4>`;
+      qDiv.appendChild(wordBank);
+      qDiv.appendChild(answerArea);
+      container.appendChild(qDiv);
+    });
+
+    function checkAnswers() {
+      let allCorrect = true;
+
+      questionsData.forEach((q, index) => {
+        const userAnswers = Array.from(document.querySelectorAll(`#answer-${index} .word`))
+                                .map(el => el.textContent.trim());
+        const correctAnswers = q.correct;
+
+        // Periksa apakah sesuai dan panjangnya sama
+        const isCorrect = userAnswers.length === correctAnswers.length &&
+                          userAnswers.every((word, i) => word === correctAnswers[i]);
+
+        if (!isCorrect) allCorrect = false;
+      });
+
+      const result = document.getElementById("result");
+      if (allCorrect) {
+        result.textContent = "Hebat. Jawaban anda Benar!";
+        result.className = "feedback";
+      } else {
+        result.textContent = "Maaf jawaban anda Salah, ulangi lagi.";
+        result.className = "feedback wrong";
+      }
+    }
+  </script>
+
+</body>
+</html>
